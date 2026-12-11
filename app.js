@@ -56,31 +56,63 @@ const EXAMPLES = {
 
 // Núcleo formal de la URM en Lean 4 (equivalente exacto a URM.lean)
 const LEAN_URM_KERNEL = `namespace URM
-inductive Instr
-  | Z (n : Nat) | S (n : Nat) | T (m n : Nat) | J (m n q : Nat)
+
+inductive Instr where
+  | Z (n : Nat)
+  | S (n : Nat)
+  | T (m n : Nat)
+  | J (m n q : Nat)
   deriving Repr, DecidableEq
+
 abbrev Program := List Instr
 abbrev Regs := Nat → Nat
-def Regs.set (r : Regs) (k v : Nat) : Regs := fun i => if i == k then v else r i
-def Regs.ofList (xs : List Nat) : Regs := fun i => if i == 0 then 0 else (xs[i - 1]?).getD 0
-def Regs.toList (r : Regs) (len : Nat) : List Nat := (List.range len).map (fun i => r (i + 1))
-structure Config where pc : Nat; regs : Regs
-def fetch (p : Program) (pc : Nat) : Option Instr := if pc == 0 then none else p[pc - 1]?
+
+def Regs.set (r : Regs) (k v : Nat) : Regs :=
+  fun i => if i == k then v else r i
+
+def Regs.ofList (xs : List Nat) : Regs :=
+  fun i => if i == 0 then 0 else (xs[i - 1]?).getD 0
+
+def Regs.toList (r : Regs) (len : Nat) : List Nat :=
+  (List.range len).map (fun i => r (i + 1))
+
+structure Config where
+  pc : Nat
+  regs : Regs
+
+def fetch (p : Program) (pc : Nat) : Option Instr :=
+  if pc == 0 then none else p[pc - 1]?
+
 def step (p : Program) (c : Config) : Option Config :=
   match fetch p c.pc with
   | none => none
   | some (.Z n) => some { pc := c.pc + 1, regs := c.regs.set n 0 }
   | some (.S n) => some { pc := c.pc + 1, regs := c.regs.set n (c.regs n + 1) }
   | some (.T m n) => some { pc := c.pc + 1, regs := c.regs.set n (c.regs m) }
-  | some (.J m n q) => some { pc := if c.regs m == c.regs n then q else c.pc + 1, regs := c.regs }
+  | some (.J m n q) =>
+    if c.regs m == c.regs n then
+      some { pc := q, regs := c.regs }
+    else
+      some { pc := c.pc + 1, regs := c.regs }
+
 def run (p : Program) : Nat → Config → Option Config
   | 0, _ => none
-  | f + 1, c => match step p c with | none => some c | some c' => run p f c'
+  | f + 1, c =>
+    match step p c with
+    | none => some c
+    | some c' => run p f c'
+
 def trace (p : Program) (k : Nat) : Nat → Config → List (Nat × List Nat)
   | 0, c => [(c.pc, c.regs.toList k)]
-  | f + 1, c => (c.pc, c.regs.toList k) :: match step p c with | none => [] | some c' => trace p k f c'
+  | f + 1, c =>
+    let snap := (c.pc, c.regs.toList k)
+    match step p c with
+    | none => [snap]
+    | some c' => snap :: trace p k f c'
+
 def eval (p : Program) (xs : List Nat) (fuel : Nat := 200) : Option Nat :=
-  (run p fuel { pc := 1, regs := Regs.ofList xs }).map (·.regs 1)
+  (run p fuel { pc := 1, regs := Regs.ofList xs }).map (fun c => c.regs 1)
+
 end URM`;
 
 const programInput = document.getElementById("program-input");
