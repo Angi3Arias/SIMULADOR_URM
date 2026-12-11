@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador URM — Máquina de Registros Ilimitados</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Simulador URM</h1>
+      <span class="subtitle">Unlimited Register Machine (Cutland) + Exportación a Lean 4</span>
+    </div>
+    <div class="top-actions">
+      <label for="example-select">Ejemplos:</label>
+      <select id="example-select">
+        <option value="add">Suma (R1 + R2 → R1)</option>
+        <option value="copy">Copiar (R1 → R2)</option>
+        <option value="pred">Predecesor (R1 - 1 → R1)</option>
+        <option value="mul">Multiplicación (R1 × R2 → R1)</option>
+        <option value="clear">Limpiar registros</option>
+      </select>
+      <button id="btn-load-example" class="btn secondary">Cargar</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- Panel izquierdo: Editor de programa -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Programa</h2>
+        <span class="hint">Sintaxis: <code>Z(n)</code>, <code>S(n)</code>, <code>T(m,n)</code>, <code>J(m,n,q)</code></span>
+      </div>
+      <div class="editor-wrap">
+        <div id="line-numbers" class="line-numbers" aria-hidden="true"></div>
+        <textarea id="program-input" spellcheck="false" placeholder="J(2, 3, 5)&#10;S(1)&#10;S(3)&#10;J(1, 1, 1)"></textarea>
+      </div>
+      <div id="parse-error" class="error-box hidden"></div>
+
+      <div class="controls">
+        <button id="btn-step" class="btn primary">Paso</button>
+        <button id="btn-run" class="btn success">Ejecutar</button>
+        <button id="btn-pause" class="btn warning" disabled>Pausar</button>
+        <button id="btn-reset" class="btn secondary">Reiniciar</button>
+        <div class="speed-control">
+          <label for="speed-range">Velocidad</label>
+          <input id="speed-range" type="range" min="10" max="600" value="180" />
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span>Estado: <strong id="status-text">Listo</strong></span>
+        <span>PC: <strong id="pc-text">1</strong></span>
+        <span>Pasos: <strong id="steps-text">0</strong></span>
+      </div>
+    </section>
+
+    <!-- Panel derecho: Registros, Traza y Lean 4 -->
+    <section class="right-col">
+      <div class="card">
+        <div class="card-header">
+          <h2>Registros (R1 … R12)</h2>
+          <button id="btn-clear-regs" class="btn small secondary">Poner todos en 0</button>
+        </div>
+        <div id="registers-grid" class="registers-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Instrucciones ejecutadas / Traza</h2>
+          <button id="btn-clear-trace" class="btn small secondary">Limpiar</button>
+        </div>
+        <div id="trace-box" class="trace-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Exportar a Lean 4</h2>
+          <button id="btn-copy-lean" class="btn small primary">Copiar código Lean</button>
+        </div>
+        <pre id="lean-output" class="lean-output"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Basado en <em>Computability</em> de Nigel Cutland y URMsim. Incluye formalización en <a href="URM.lean" target="_blank" rel="noopener">URM.lean</a>.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
