@@ -101,6 +101,12 @@ const panelWelcome = document.getElementById("panel-welcome");
 const panelSimulator = document.getElementById("panel-simulator");
 const btnGoSimulator = document.getElementById("btn-go-simulator");
 const btnGoSimulatorBottom = document.getElementById("btn-go-simulator-bottom");
+const wtabGuide = document.getElementById("wtab-guide");
+const wtabEngine = document.getElementById("wtab-engine");
+const wviewGuide = document.getElementById("wview-guide");
+const wviewEngine = document.getElementById("wview-engine");
+const btnGoEngine = document.getElementById("btn-go-engine");
+const btnBackGuide = document.getElementById("btn-back-guide");
 
 const subtabTranslation = document.getElementById("subtab-translation");
 const subtabKernel = document.getElementById("subtab-kernel");
@@ -518,9 +524,24 @@ function loadExample(key) {
   resetMachine();
 }
 
+function switchWelcomeSection(section) {
+  const isGuide = section === "guide";
+  wtabGuide.classList.toggle("active", isGuide);
+  wtabGuide.setAttribute("aria-selected", String(isGuide));
+  wtabEngine.classList.toggle("active", !isGuide);
+  wtabEngine.setAttribute("aria-selected", String(!isGuide));
+  wviewGuide.classList.toggle("hidden", !isGuide);
+  wviewEngine.classList.toggle("hidden", isGuide);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 // Eventos
 tabBtnWelcome.addEventListener("click", () => switchTab("welcome"));
 tabBtnSimulator.addEventListener("click", () => switchTab("simulator"));
+wtabGuide.addEventListener("click", () => switchWelcomeSection("guide"));
+wtabEngine.addEventListener("click", () => switchWelcomeSection("engine"));
+btnGoEngine.addEventListener("click", () => switchWelcomeSection("engine"));
+btnBackGuide.addEventListener("click", () => switchWelcomeSection("guide"));
 btnGoSimulator.addEventListener("click", () => switchTab("simulator"));
 if (btnGoSimulatorBottom) {
   btnGoSimulatorBottom.addEventListener("click", () => {

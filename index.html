@@ -10,7 +10,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 
 <body>
@@ -32,28 +32,39 @@
 
   <!-- PESTAÑA 1: BIENVENIDA -->
   <section id="panel-welcome" class="welcome-wrap" role="tabpanel" aria-labelledby="tab-btn-welcome">
-    <article class="welcome-card">
+    <div class="welcome-subtabs-bar">
+      <div class="subtabs" role="tablist" aria-label="Secciones de bienvenida">
+        <button id="wtab-guide" class="subtab-btn active" role="tab" aria-selected="true">
+          Guía rápida
+        </button>
+        <button id="wtab-engine" class="subtab-btn" role="tab" aria-selected="false">
+          Motor en Lean 4
+        </button>
+      </div>
+    </div>
+
+    <!-- Subsección A: Guía rápida (directa y breve) -->
+    <article id="wview-guide" class="welcome-card">
       <div class="welcome-hero">
         <span class="eyebrow">Computabilidad &amp; Verificación Formal</span>
-        <h2>Traduce y ejecuta programas URM en Lean 4</h2>
+        <h2>Simulador URM en Lean 4</h2>
         <p class="lead">
-          Escribe cualquier programa para una <strong>Máquina de Registros Ilimitados (URM)</strong> según el modelo de Nigel Cutland, observa su <strong>traducción directa a Lean 4</strong> y sigue paso a paso cómo cada instrucción modifica los registros, con verificación en el kernel real de Lean 4.
+          Escribe cualquier programa para una <strong>Máquina de Registros Ilimitados (URM)</strong>, ve su traducción directa a <strong>Lean 4</strong> y sigue paso a paso cómo se modifica cada registro.
         </p>
         <div class="hero-actions">
           <button id="btn-go-simulator" class="btn primary">Abrir Simulador →</button>
-          <a href="#motor-formal" class="btn secondary">Ver motor formal (Lean 4) ↓</a>
+          <button id="btn-go-engine" class="btn secondary">¿Cómo funciona el motor en Lean 4?</button>
         </div>
       </div>
 
       <hr class="divider" />
 
       <div class="welcome-section">
-        <h3>Cómo funciona</h3>
+        <h3>Cómo se usa</h3>
         <ol class="steps-list">
-          <li><strong>Escribe tu código URM</strong> (o carga un ejemplo) en el editor de la izquierda.</li>
-          <li><strong>Ve la traducción inmediata a Lean 4</strong> a la derecha, línea por línea.</li>
-          <li><strong>Avanza paso a paso</strong> para ver qué instrucción en Lean 4 se aplica y qué registro se modifica en ese instante.</li>
-          <li><strong>Verifica en el kernel real de Lean 4</strong> en la vista <em>Kernel Lean 4</em> para comprobar el resultado con <code>#eval</code> y <code>theorem ... := rfl</code>.</li>
+          <li><strong>Escribe tu programa URM</strong> (o carga un ejemplo) en el editor.</li>
+          <li><strong>Avanza paso a paso</strong> para ver qué instrucción en Lean 4 modifica cada registro.</li>
+          <li><strong>Verifica en el kernel real de Lean 4</strong> con <code>#eval</code> y <code>theorem ... := rfl</code>.</li>
         </ol>
       </div>
 
@@ -80,50 +91,48 @@
           </div>
         </div>
       </div>
+    </article>
 
-      <hr class="divider" />
-
-      <div id="motor-formal" class="welcome-section">
-        <div class="section-head">
-          <h3>El motor formal en Lean 4 (<code>URM.lean</code>)</h3>
-          <a href="URM.lean" target="_blank" rel="noopener" class="btn ghost small">Abrir archivo completo ↗</a>
+    <!-- Subsección B: Explicación breve y directa del motor en Lean 4 -->
+    <article id="wview-engine" class="welcome-card hidden">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Base formal · URM.lean</span>
+          <h2 class="engine-title">Cómo funciona el motor en Lean 4</h2>
         </div>
-        <p class="section-intro">
-          Este código es la <strong>base fija de la máquina</strong>: no cambia cuando escribes un programa distinto. Lo que hace es definir matemáticamente en Lean 4 cómo funciona cualquier URM. Cuando ejecutas tu código en el simulador, tu programa (<code>myProg</code>) corre sobre estas 4 piezas:
-        </p>
+        <a href="URM.lean" target="_blank" rel="noopener" class="btn ghost small">Abrir URM.lean ↗</a>
+      </div>
+      <p class="section-intro">
+        <code>URM.lean</code> es el <strong>motor fijo</strong> de la máquina: define las reglas en Lean 4 sobre las que corre cualquier programa que escribas en el simulador. Funciona con 4 piezas:
+      </p>
 
-        <div class="formal-blocks">
-          <div class="formal-block">
-            <div class="formal-explain">
-              <h4>1. Instrucciones y programa</h4>
-              <p>Se define un tipo inductivo <code>Instr</code> con exactamente las 4 operaciones permitidas. Un programa (<code>Program</code>) es simplemente una lista ordenada de estas instrucciones, numeradas desde <code>1</code>.</p>
-            </div>
-            <pre class="formal-code"><code>inductive Instr where
-  | Z (n : Nat)
-  | S (n : Nat)
-  | T (m n : Nat)
-  | J (m n q : Nat)
-
-abbrev Program := List Instr</code></pre>
+      <div class="formal-blocks">
+        <div class="formal-block">
+          <div class="formal-explain">
+            <h4>1. Instrucciones (<code>Instr</code>)</h4>
+            <p>Representa las 4 instrucciones como un tipo de dato. Un programa es una lista de instrucciones.</p>
           </div>
+          <pre class="formal-code"><code>inductive Instr where
+  | Z (n : Nat) | S (n : Nat) | T (m n : Nat) | J (m n q : Nat)
+abbrev Program := List Instr</code></pre>
+        </div>
 
-          <div class="formal-block">
-            <div class="formal-explain">
-              <h4>2. Memoria infinita de registros</h4>
-              <p>En lugar de un arreglo fijo, los registros (<code>Regs</code>) se modelan como una función <code>Nat → Nat</code>: cada índice <code>i</code> devuelve el valor del registro <code>Rᵢ</code> (por defecto <code>0</code>). Para modificar un registro, <code>Regs.set</code> devuelve una nueva función actualizada en la posición <code>k</code>.</p>
-            </div>
-            <pre class="formal-code"><code>abbrev Regs := Nat → Nat
-
+        <div class="formal-block">
+          <div class="formal-explain">
+            <h4>2. Registros infinitos (<code>Regs</code>)</h4>
+            <p>La memoria es una función <code>Nat → Nat</code> (todos en <code>0</code> al inicio). <code>Regs.set</code> actualiza solo el registro <code>k</code>.</p>
+          </div>
+          <pre class="formal-code"><code>abbrev Regs := Nat → Nat
 def Regs.set (r : Regs) (k v : Nat) : Regs :=
   fun i =&gt; if i == k then v else r i</code></pre>
-          </div>
+        </div>
 
-          <div class="formal-block">
-            <div class="formal-explain">
-              <h4>3. Un paso de la máquina (<code>step</code>)</h4>
-              <p>Una configuración (<code>Config</code>) guarda el contador de programa (<code>pc</code>) y el estado actual de los registros. La función <code>step</code> lee la instrucción en <code>pc</code> y devuelve la siguiente configuración (<code>some ...</code>), o <code>none</code> si <code>pc</code> salió del programa y la máquina se detuvo.</p>
-            </div>
-            <pre class="formal-code"><code>structure Config where
+        <div class="formal-block">
+          <div class="formal-explain">
+            <h4>3. Un paso de ejecución (<code>step</code>)</h4>
+            <p>Lee la instrucción en <code>pc</code> y devuelve el nuevo estado <code>(pc, regs)</code>, o <code>none</code> si la máquina terminó.</p>
+          </div>
+          <pre class="formal-code"><code>structure Config where
   pc : Nat
   regs : Regs
 
@@ -136,28 +145,27 @@ def step (p : Program) (c : Config) : Option Config :=
   | some (.J m n q) =&gt;
     if c.regs m == c.regs n then some { pc := q, regs := c.regs }
     else some { pc := c.pc + 1, regs := c.regs }</code></pre>
-          </div>
+        </div>
 
-          <div class="formal-block">
-            <div class="formal-explain">
-              <h4>4. Ejecución y límite de pasos (<code>fuel</code>)</h4>
-              <p>Como Lean 4 exige demostrar que toda función termina (y un programa URM podría entrar en bucle infinito), <code>run</code> recibe un límite de pasos (<code>fuel</code>). Al terminar, <code>eval</code> extrae el resultado final del registro <code>R1</code>.</p>
-            </div>
-            <pre class="formal-code"><code>def run (p : Program) : Nat → Config → Option Config
+        <div class="formal-block">
+          <div class="formal-explain">
+            <h4>4. Ejecución completa (<code>run</code> y <code>eval</code>)</h4>
+            <p>Repite <code>step</code> hasta detenerse o agotar el límite <code>fuel</code> (necesario en Lean para evitar bucles infinitos) y devuelve <code>R1</code>.</p>
+          </div>
+          <pre class="formal-code"><code>def run (p : Program) : Nat → Config → Option Config
   | 0, _ =&gt; none
-  | f + 1, c =&gt;
-    match step p c with
+  | f + 1, c =&gt; match step p c with
     | none =&gt; some c
     | some c' =&gt; run p f c'
 
 def eval (p : Program) (xs : List Nat) (fuel : Nat := 200) : Option Nat :=
   (run p fuel { pc := 1, regs := Regs.ofList xs }).map (fun c =&gt; c.regs 1)</code></pre>
-          </div>
         </div>
+      </div>
 
-        <div class="welcome-bottom-cta">
-          <button id="btn-go-simulator-bottom" class="btn primary">Probar un programa en el Simulador →</button>
-        </div>
+      <div class="welcome-bottom-cta">
+        <button id="btn-back-guide" class="btn ghost">← Volver a Guía rápida</button>
+        <button id="btn-go-simulator-bottom" class="btn primary">Abrir Simulador →</button>
       </div>
     </article>
   </section>
@@ -266,7 +274,8 @@ def eval (p : Program) (xs : List Nat) (fuel : Nat := 200) : Option Nat :=
         <!-- Subvista B: Kernel real embebido (live.lean-lang.org) -->
         <div id="view-kernel" class="view-kernel hidden">
           <div class="kernel-toolbar">
-            <span class="kernel-tip">Haz clic en las líneas <code>#eval</code> o <code>theorem</code> al final del editor para ver la verificación en el <em>Infoview</em>.</span>
+            <span class="kernel-tip">Haz clic en las líneas <code>#eval</code> o <code>theorem</code> al final del
+              editor para ver la verificación en el <em>Infoview</em>.</span>
             <button id="btn-reload-kernel" class="btn secondary small">Recargar en Lean 4</button>
           </div>
           <div id="lean-frame-container" class="lean-frame-container">
@@ -278,10 +287,11 @@ def eval (p : Program) (xs : List Nat) (fuel : Nat := 200) : Option Nat :=
   </main>
 
   <footer class="footer">
-    Modelo URM de N. Cutland (<em>Computability</em>) · Formalización en <a href="URM.lean" target="_blank" rel="noopener">URM.lean</a>
+    Modelo URM de N. Cutland (<em>Computability</em>) · Formalización en <a href="URM.lean" target="_blank"
+      rel="noopener">URM.lean</a>
   </footer>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 
 </html>
