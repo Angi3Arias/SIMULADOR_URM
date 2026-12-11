@@ -100,6 +100,7 @@ const tabBtnSimulator = document.getElementById("tab-btn-simulator");
 const panelWelcome = document.getElementById("panel-welcome");
 const panelSimulator = document.getElementById("panel-simulator");
 const btnGoSimulator = document.getElementById("btn-go-simulator");
+const btnGoSimulatorBottom = document.getElementById("btn-go-simulator-bottom");
 
 const subtabTranslation = document.getElementById("subtab-translation");
 const subtabKernel = document.getElementById("subtab-kernel");
@@ -521,6 +522,12 @@ function loadExample(key) {
 tabBtnWelcome.addEventListener("click", () => switchTab("welcome"));
 tabBtnSimulator.addEventListener("click", () => switchTab("simulator"));
 btnGoSimulator.addEventListener("click", () => switchTab("simulator"));
+if (btnGoSimulatorBottom) {
+  btnGoSimulatorBottom.addEventListener("click", () => {
+    switchTab("simulator");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
 
 subtabTranslation.addEventListener("click", () => switchSubtab("translation"));
 subtabKernel.addEventListener("click", () => switchSubtab("kernel"));

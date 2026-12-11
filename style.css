@@ -21,6 +21,10 @@
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -225,6 +229,92 @@ body {
 
 .instr-item strong {
   color: var(--text);
+}
+
+/* Sección del motor formal en Bienvenida */
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.section-head h3 {
+  margin: 0;
+}
+
+.section-intro {
+  margin: 0 0 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.section-intro strong {
+  color: var(--text);
+}
+
+.formal-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.formal-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.formal-explain h4 {
+  margin: 0 0 0.3rem;
+  font-family: var(--serif);
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.formal-explain p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.formal-code {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.81rem;
+  line-height: 1.55;
+  color: #1e293b;
+}
+
+.section-head code,
+.section-intro code,
+.formal-explain code {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 0.08rem 0.34rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  color: #3730a3;
+}
+
+.welcome-bottom-cta {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: flex-end;
 }
 
 /* Simulador limpio */
