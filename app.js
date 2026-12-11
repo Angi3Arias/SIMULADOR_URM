@@ -1,34 +1,18 @@
 const NUM_REGS = 8;
+const DEFAULT_FUEL = 200;
 
 const EXAMPLES = {
   add: {
     regs: [3, 4],
-    code: [
-      "J(2, 3, 5)",
-      "S(1)",
-      "S(3)",
-      "J(1, 1, 1)"
-    ].join("\n")
+    code: ["J(2, 3, 5)", "S(1)", "S(3)", "J(1, 1, 1)"].join("\n")
   },
   copy: {
     regs: [5, 0],
-    code: [
-      "Z(2)",
-      "J(1, 2, 4)",
-      "S(2)",
-      "J(1, 1, 2)"
-    ].join("\n")
+    code: ["Z(2)", "J(1, 2, 4)", "S(2)", "J(1, 1, 2)"].join("\n")
   },
   pred: {
     regs: [4],
-    code: [
-      "J(1, 2, 7)",
-      "S(2)",
-      "J(1, 2, 6)",
-      "S(3)",
-      "J(1, 1, 2)",
-      "T(3, 1)"
-    ].join("\n")
+    code: ["J(1, 2, 7)", "S(2)", "J(1, 2, 6)", "S(3)", "J(1, 1, 2)", "T(3, 1)"].join("\n")
   },
   mul: {
     regs: [3, 4],
@@ -46,15 +30,10 @@ const EXAMPLES = {
   },
   clear: {
     regs: [9, 8, 7],
-    code: [
-      "Z(1)",
-      "Z(2)",
-      "Z(3)"
-    ].join("\n")
+    code: ["Z(1)", "Z(2)", "Z(3)"].join("\n")
   }
 };
 
-// Núcleo formal de la URM en Lean 4 (equivalente exacto a URM.lean)
 const LEAN_URM_KERNEL = `namespace URM
 
 inductive Instr where
@@ -115,90 +94,67 @@ def eval (p : Program) (xs : List Nat) (fuel : Nat := 200) : Option Nat :=
 
 end URM`;
 
-const programInput = document.getElementById("program-input");
-const lineNumbers = document.getElementById("line-numbers");
-const parseError = document.getElementById("parse-error");
-const registersGrid = document.getElementById("registers-grid");
-const fuelInput = document.getElementById("fuel-input");
-const traceRegsInput = document.getElementById("trace-regs-input");
-const showTraceCheck = document.getElementById("show-trace-check");
-const leanFrameContainer = document.getElementById("lean-frame-container");
-const leanStatus = document.getElementById("lean-status");
-
-const btnRunLean = document.getElementById("btn-run-lean");
-const btnOpenExternal = document.getElementById("btn-open-external");
-const btnCopyLean = document.getElementById("btn-copy-lean");
-const btnClearRegs = document.getElementById("btn-clear-regs");
-const btnLoadExample = document.getElementById("btn-load-example");
-const exampleSelect = document.getElementById("example-select");
-
+// Elementos DOM
 const tabBtnWelcome = document.getElementById("tab-btn-welcome");
 const tabBtnSimulator = document.getElementById("tab-btn-simulator");
 const panelWelcome = document.getElementById("panel-welcome");
 const panelSimulator = document.getElementById("panel-simulator");
-const simulatorToolbar = document.getElementById("simulator-toolbar");
 const btnGoSimulator = document.getElementById("btn-go-simulator");
 
-const regs = new Array(NUM_REGS).fill(0);
-let hasLoadedLeanOnce = false;
+const subtabTranslation = document.getElementById("subtab-translation");
+const subtabKernel = document.getElementById("subtab-kernel");
+const viewTranslation = document.getElementById("view-translation");
+const viewKernel = document.getElementById("view-kernel");
 
-function switchTab(tab) {
-  const isWelcome = tab === "welcome";
-  tabBtnWelcome.classList.toggle("active", isWelcome);
-  tabBtnWelcome.setAttribute("aria-selected", String(isWelcome));
-  tabBtnSimulator.classList.toggle("active", !isWelcome);
-  tabBtnSimulator.setAttribute("aria-selected", String(!isWelcome));
+const programInput = document.getElementById("program-input");
+const lineNumbers = document.getElementById("line-numbers");
+const parseError = document.getElementById("parse-error");
+const registersGrid = document.getElementById("registers-grid");
+const leanLinesEl = document.getElementById("lean-lines");
+const leanStepFormula = document.getElementById("lean-step-formula");
+const leanEvalPreview = document.getElementById("lean-eval-preview");
+const leanTheoremPreview = document.getElementById("lean-theorem-preview");
+const leanFrameContainer = document.getElementById("lean-frame-container");
 
-  panelWelcome.classList.toggle("hidden", !isWelcome);
-  panelSimulator.classList.toggle("hidden", isWelcome);
-  simulatorToolbar.classList.toggle("hidden", isWelcome);
+const pcDisplay = document.getElementById("pc-display");
+const stepDisplay = document.getElementById("step-display");
+const runStatus = document.getElementById("run-status");
 
-  if (!isWelcome && !hasLoadedLeanOnce) {
-    hasLoadedLeanOnce = true;
-    runInLean4();
+const btnStep = document.getElementById("btn-step");
+const btnAuto = document.getElementById("btn-auto");
+const btnReset = document.getElementById("btn-reset");
+const btnClearRegs = document.getElementById("btn-clear-regs");
+const btnCopyLean = document.getElementById("btn-copy-lean");
+const btnOpenExternal = document.getElementById("btn-open-external");
+const btnVerifyInKernel = document.getElementById("btn-verify-in-kernel");
+const btnReloadKernel = document.getElementById("btn-reload-kernel");
+const btnLoadExample = document.getElementById("btn-load-example");
+const exampleSelect = document.getElementById("example-select");
+
+// Estado de la máquina (refleja 1-a-1 la semántica de URM.step en Lean 4)
+let initialRegs = new Array(NUM_REGS).fill(0);
+let currentRegs = new Array(NUM_REGS).fill(0);
+let pc = 1;
+let steps = 0;
+let autoTimer = null;
+let changedReg = null;
+let changedDelta = "";
+let readRegs = [];
+
+function getReg(arr, n) {
+  return n >= 1 && n <= arr.length ? arr[n - 1] : 0;
+}
+
+function setReg(arr, n, val) {
+  if (n >= 1 && n <= arr.length) {
+    arr[n - 1] = Math.max(0, Math.floor(Number(val) || 0));
   }
 }
 
-function buildRegistersUI() {
-  registersGrid.innerHTML = "";
-  for (let i = 0; i < NUM_REGS; i++) {
-    const cell = document.createElement("div");
-    cell.className = "reg-cell";
-
-    const label = document.createElement("label");
-    label.htmlFor = `reg-${i + 1}`;
-    label.textContent = `R${i + 1}`;
-
-    const input = document.createElement("input");
-    input.type = "number";
-    input.min = "0";
-    input.id = `reg-${i + 1}`;
-    input.value = regs[i];
-    input.addEventListener("input", () => {
-      regs[i] = Math.max(0, Math.floor(Number(input.value) || 0));
-      updateExternalLink();
-    });
-
-    cell.appendChild(label);
-    cell.appendChild(input);
-    registersGrid.appendChild(cell);
-  }
-}
-
-function refreshRegistersUI() {
-  for (let i = 0; i < NUM_REGS; i++) {
-    const input = document.getElementById(`reg-${i + 1}`);
-    if (input) input.value = regs[i];
-  }
-}
-
-function updateLineNumbers() {
-  const count = Math.max(1, programInput.value.split(/\r?\n/).length);
-  let html = "";
-  for (let i = 1; i <= count; i++) {
-    html += `<div>${i}</div>`;
-  }
-  lineNumbers.innerHTML = html;
+function getTrimmedInputs(arr) {
+  let last = arr.length - 1;
+  while (last > 0 && arr[last] === 0) last--;
+  return arr.slice(0, last + 1);
 }
 
 function parseProgram(text) {
@@ -212,13 +168,20 @@ function parseProgram(text) {
 
     let m;
     if ((m = cleaned.match(/^Z\s*\(\s*(\d+)\s*\)$/i))) {
-      instructions.push(`.Z ${Number(m[1])}`);
+      const n = Number(m[1]);
+      instructions.push({ op: "Z", n, lean: `.Z ${n}`, effect: `regs.set ${n} 0` });
     } else if ((m = cleaned.match(/^S\s*\(\s*(\d+)\s*\)$/i))) {
-      instructions.push(`.S ${Number(m[1])}`);
+      const n = Number(m[1]);
+      instructions.push({ op: "S", n, lean: `.S ${n}`, effect: `regs.set ${n} (regs ${n} + 1)` });
     } else if ((m = cleaned.match(/^T\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)$/i))) {
-      instructions.push(`.T ${Number(m[1])} ${Number(m[2])}`);
+      const a = Number(m[1]);
+      const b = Number(m[2]);
+      instructions.push({ op: "T", m: a, n: b, lean: `.T ${a} ${b}`, effect: `regs.set ${b} (regs ${a})` });
     } else if ((m = cleaned.match(/^J\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i))) {
-      instructions.push(`.J ${Number(m[1])} ${Number(m[2])} ${Number(m[3])}`);
+      const a = Number(m[1]);
+      const b = Number(m[2]);
+      const q = Number(m[3]);
+      instructions.push({ op: "J", m: a, n: b, q, lean: `.J ${a} ${b} ${q}`, effect: `if regs ${a} == regs ${b} then pc := ${q}` });
     } else {
       return { error: `Error de sintaxis en línea ${idx + 1}: "${lines[idx]}"` };
     }
@@ -235,132 +198,365 @@ function showError(msg) {
   }
 }
 
-function getTrimmedInputs() {
-  let lastNonZero = regs.length - 1;
-  while (lastNonZero > 0 && regs[lastNonZero] === 0) lastNonZero--;
-  return regs.slice(0, lastNonZero + 1);
+function buildRegistersUI() {
+  registersGrid.innerHTML = "";
+  for (let i = 1; i <= NUM_REGS; i++) {
+    const cell = document.createElement("div");
+    cell.className = "reg-cell";
+    cell.id = `reg-cell-${i}`;
+
+    const top = document.createElement("div");
+    top.className = "reg-top";
+
+    const label = document.createElement("label");
+    label.htmlFor = `reg-${i}`;
+    label.textContent = `R${i}`;
+
+    const delta = document.createElement("span");
+    delta.className = "reg-delta";
+    delta.id = `reg-delta-${i}`;
+
+    top.appendChild(label);
+    top.appendChild(delta);
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.id = `reg-${i}`;
+    input.value = getReg(currentRegs, i);
+    input.addEventListener("input", () => {
+      const v = Math.max(0, Math.floor(Number(input.value) || 0));
+      setReg(currentRegs, i, v);
+      if (steps === 0) setReg(initialRegs, i, v);
+      changedReg = null;
+      changedDelta = "";
+      readRegs = [];
+      renderSync();
+    });
+
+    cell.appendChild(top);
+    cell.appendChild(input);
+    registersGrid.appendChild(cell);
+  }
+}
+
+function renderRegisters() {
+  for (let i = 1; i <= NUM_REGS; i++) {
+    const input = document.getElementById(`reg-${i}`);
+    const cell = document.getElementById(`reg-cell-${i}`);
+    const delta = document.getElementById(`reg-delta-${i}`);
+    if (input) input.value = getReg(currentRegs, i);
+    if (cell) {
+      cell.classList.toggle("changed", changedReg === i);
+      cell.classList.toggle("read-highlight", changedReg !== i && readRegs.includes(i));
+    }
+    if (delta) {
+      delta.textContent = changedReg === i ? changedDelta : "";
+    }
+  }
+  pcDisplay.textContent = pc;
+  stepDisplay.textContent = steps;
+}
+
+function renderLineNumbers() {
+  const count = Math.max(1, programInput.value.split(/\r?\n/).length);
+  let html = "";
+  for (let i = 1; i <= count; i++) {
+    const cls = i === pc ? ' class="active-line"' : "";
+    html += `<div${cls}>${i}</div>`;
+  }
+  lineNumbers.innerHTML = html;
+}
+
+// Evalúa rápidamente para previsualizar el teorema verificable en Lean 4
+function previewResult(instructions, inputs, fuel = DEFAULT_FUEL) {
+  const mem = new Map();
+  inputs.forEach((v, i) => mem.set(i + 1, v));
+  let curPc = 1;
+  for (let f = 0; f < fuel; f++) {
+    if (curPc < 1 || curPc > instructions.length) {
+      return { halted: true, value: mem.get(1) || 0 };
+    }
+    const ins = instructions[curPc - 1];
+    if (ins.op === "Z") {
+      mem.set(ins.n, 0);
+      curPc += 1;
+    } else if (ins.op === "S") {
+      mem.set(ins.n, (mem.get(ins.n) || 0) + 1);
+      curPc += 1;
+    } else if (ins.op === "T") {
+      mem.set(ins.n, mem.get(ins.m) || 0);
+      curPc += 1;
+    } else if (ins.op === "J") {
+      curPc = (mem.get(ins.m) || 0) === (mem.get(ins.n) || 0) ? ins.q : curPc + 1;
+    }
+  }
+  return { halted: false, value: null };
 }
 
 function buildFullLeanCode() {
   const parsed = parseProgram(programInput.value);
   if (parsed.error) return { error: parsed.error };
 
-  const fuel = Math.max(1, Math.min(10000, Number(fuelInput.value) || 200));
-  const traceRegs = Math.max(1, Math.min(8, Number(traceRegsInput.value) || 4));
-  const inputs = getTrimmedInputs();
+  const inputs = getTrimmedInputs(initialRegs);
+  const progList = parsed.instructions.map((i) => i.lean).join(", ");
+  const prev = previewResult(parsed.instructions, inputs, DEFAULT_FUEL);
 
-  const progList = parsed.instructions.length
-    ? parsed.instructions.join(", ")
-    : "";
-
-  const traceLine = showTraceCheck.checked
-    ? `\n-- Traza paso a paso: (pc, [R1..R${traceRegs}])\n#eval URM.trace myProg ${traceRegs} ${fuel} { pc := 1, regs := URM.Regs.ofList [${inputs.join(", ")}] }`
+  const theoremLine = prev.halted
+    ? `\n-- Verificación formal por el kernel de Lean 4:\ntheorem verificado : URM.eval myProg [${inputs.join(", ")}] ${DEFAULT_FUEL} = some ${prev.value} := rfl`
     : "";
 
   const code = `${LEAN_URM_KERNEL}
 
--- Programa URM generado desde el simulador
+-- Programa URM traducido automáticamente
 def myProg : URM.Program := [${progList}]
 
--- Resultado final en R1 (evaluado por el kernel de Lean 4)
-#eval URM.eval myProg [${inputs.join(", ")}] ${fuel}${traceLine}
+-- Resultado final en R1
+#eval URM.eval myProg [${inputs.join(", ")}] ${DEFAULT_FUEL}
+
+-- Traza paso a paso: (pc, [R1..R4])
+#eval URM.trace myProg 4 ${DEFAULT_FUEL} { pc := 1, regs := URM.Regs.ofList [${inputs.join(", ")}] }${theoremLine}
 `;
-
-  return { code };
+  return { code, parsed, inputs, prev };
 }
 
-function buildLeanWebUrl(code) {
-  return `https://live.lean-lang.org/#code=${encodeURIComponent(code)}`;
-}
-
-function updateExternalLink() {
-  const res = buildFullLeanCode();
-  if (res.error) {
-    showError(res.error);
+function renderLeanTranslation() {
+  const built = buildFullLeanCode();
+  if (built.error) {
+    showError(built.error);
+    leanLinesEl.innerHTML = "";
     btnOpenExternal.removeAttribute("href");
     return null;
   }
   showError(null);
-  const url = buildLeanWebUrl(res.code);
+
+  const { instructions } = built.parsed;
+  leanLinesEl.innerHTML = "";
+
+  instructions.forEach((ins, idx) => {
+    const lineNum = idx + 1;
+    const row = document.createElement("div");
+    row.className = "lean-line" + (lineNum === pc ? " active" : "");
+    const comma = idx < instructions.length - 1 ? "," : "";
+    row.innerHTML = `
+      <div>
+        <span class="ln-idx">${lineNum}</span>
+        <span class="ln-code">${ins.lean}${comma}</span>
+      </div>
+      <span class="ln-effect">${ins.effect}</span>
+    `;
+    leanLinesEl.appendChild(row);
+  });
+
+  const inputsStr = `[${built.inputs.join(", ")}]`;
+  leanEvalPreview.textContent = `#eval URM.eval myProg ${inputsStr} ${DEFAULT_FUEL}`;
+  leanTheoremPreview.textContent = built.prev.halted
+    ? `theorem verificado : URM.eval myProg ${inputsStr} ${DEFAULT_FUEL} = some ${built.prev.value} := rfl`
+    : `-- No se detiene dentro de ${DEFAULT_FUEL} pasos`;
+
+  const url = `https://live.lean-lang.org/#code=${encodeURIComponent(built.code)}`;
   btnOpenExternal.href = url;
-  return { code: res.code, url };
+  return { code: built.code, url, instructions };
 }
 
-function runInLean4() {
-  const built = updateExternalLink();
-  if (!built) return;
-
-  leanStatus.textContent = "Ejecutando en Lean 4...";
-  leanFrameContainer.innerHTML = "";
-
-  const iframe = document.createElement("iframe");
-  iframe.title = "Lean 4 Web — Ejecución verificada de URM";
-  iframe.src = built.url;
-  iframe.allow = "clipboard-read; clipboard-write";
-  iframe.addEventListener("load", () => {
-    leanStatus.textContent = "Cargado en Lean 4 Web";
-  });
-
-  leanFrameContainer.appendChild(iframe);
-}
-
-function loadExample(key, autoRun = true) {
-  const ex = EXAMPLES[key];
-  if (!ex) return;
-  regs.fill(0);
-  ex.regs.forEach((v, i) => {
-    if (i < NUM_REGS) regs[i] = v;
-  });
-  programInput.value = ex.code;
-  refreshRegistersUI();
-  updateLineNumbers();
-  if (autoRun) {
-    hasLoadedLeanOnce = true;
-    runInLean4();
-  } else {
-    updateExternalLink();
+function renderSync() {
+  renderRegisters();
+  renderLineNumbers();
+  const built = renderLeanTranslation();
+  if (steps === 0 && built) {
+    const inputs = getTrimmedInputs(initialRegs);
+    leanStepFormula.textContent = `Config inicial → { pc := 1, regs := Regs.ofList [${inputs.join(", ")}] }`;
   }
 }
 
+function stepOnce() {
+  const parsed = parseProgram(programInput.value);
+  if (parsed.error) {
+    showError(parsed.error);
+    stopAuto();
+    return false;
+  }
+  showError(null);
+
+  const prog = parsed.instructions;
+  if (pc < 1 || pc > prog.length) {
+    runStatus.textContent = `Detenido · R1 = ${getReg(currentRegs, 1)}`;
+    runStatus.classList.add("halted");
+    leanStepFormula.textContent = `fetch myProg ${pc} = none  ⇒  Máquina detenida (resultado R1 = ${getReg(currentRegs, 1)})`;
+    stopAuto();
+    return false;
+  }
+
+  const ins = prog[pc - 1];
+  const prevPc = pc;
+  changedReg = null;
+  changedDelta = "";
+  readRegs = [];
+
+  if (ins.op === "Z") {
+    const oldVal = getReg(currentRegs, ins.n);
+    setReg(currentRegs, ins.n, 0);
+    changedReg = ins.n;
+    changedDelta = `${oldVal} → 0`;
+    pc += 1;
+    leanStepFormula.textContent = `PC ${prevPc} · .Z ${ins.n}  ⇒  regs.set ${ins.n} 0  (R${ins.n}: ${oldVal} → 0, pc := ${pc})`;
+  } else if (ins.op === "S") {
+    const oldVal = getReg(currentRegs, ins.n);
+    const newVal = oldVal + 1;
+    setReg(currentRegs, ins.n, newVal);
+    changedReg = ins.n;
+    changedDelta = `${oldVal} → ${newVal}`;
+    pc += 1;
+    leanStepFormula.textContent = `PC ${prevPc} · .S ${ins.n}  ⇒  regs.set ${ins.n} (${oldVal} + 1)  (R${ins.n}: ${oldVal} → ${newVal}, pc := ${pc})`;
+  } else if (ins.op === "T") {
+    const srcVal = getReg(currentRegs, ins.m);
+    const oldVal = getReg(currentRegs, ins.n);
+    setReg(currentRegs, ins.n, srcVal);
+    readRegs = [ins.m];
+    changedReg = ins.n;
+    changedDelta = `${oldVal} → ${srcVal}`;
+    pc += 1;
+    leanStepFormula.textContent = `PC ${prevPc} · .T ${ins.m} ${ins.n}  ⇒  regs.set ${ins.n} (regs ${ins.m})  (R${ins.n} ← R${ins.m} = ${srcVal}, pc := ${pc})`;
+  } else if (ins.op === "J") {
+    const vm = getReg(currentRegs, ins.m);
+    const vn = getReg(currentRegs, ins.n);
+    readRegs = [ins.m, ins.n];
+    const eq = vm === vn;
+    pc = eq ? ins.q : pc + 1;
+    leanStepFormula.textContent = `PC ${prevPc} · .J ${ins.m} ${ins.n} ${ins.q}  ⇒  R${ins.m}(${vm}) == R${ins.n}(${vn}) es ${eq}  ⇒  pc := ${pc}`;
+  }
+
+  steps += 1;
+  if (pc < 1 || pc > prog.length) {
+    runStatus.textContent = `Detenido · R1 = ${getReg(currentRegs, 1)}`;
+    runStatus.classList.add("halted");
+    stopAuto();
+  } else {
+    runStatus.textContent = "Ejecutando";
+    runStatus.classList.remove("halted");
+  }
+
+  renderSync();
+  return pc >= 1 && pc <= prog.length;
+}
+
+function stopAuto() {
+  if (autoTimer) {
+    clearInterval(autoTimer);
+    autoTimer = null;
+  }
+  btnAuto.textContent = "▶ Auto";
+}
+
+function toggleAuto() {
+  if (autoTimer) {
+    stopAuto();
+    return;
+  }
+  btnAuto.textContent = "⏸ Pausar";
+  autoTimer = setInterval(() => {
+    if (!stepOnce()) stopAuto();
+  }, 450);
+}
+
+function resetMachine() {
+  stopAuto();
+  currentRegs = [...initialRegs];
+  pc = 1;
+  steps = 0;
+  changedReg = null;
+  changedDelta = "";
+  readRegs = [];
+  runStatus.textContent = "Listo";
+  runStatus.classList.remove("halted");
+  renderSync();
+}
+
+function loadKernelIframe() {
+  const built = renderLeanTranslation();
+  if (!built) return;
+  leanFrameContainer.innerHTML = "";
+  const iframe = document.createElement("iframe");
+  iframe.title = "Kernel real de Lean 4";
+  iframe.src = built.url;
+  iframe.allow = "clipboard-read; clipboard-write";
+  leanFrameContainer.appendChild(iframe);
+}
+
+// Navegación principal y subpestañas
+function switchTab(tab) {
+  const isWelcome = tab === "welcome";
+  tabBtnWelcome.classList.toggle("active", isWelcome);
+  tabBtnWelcome.setAttribute("aria-selected", String(isWelcome));
+  tabBtnSimulator.classList.toggle("active", !isWelcome);
+  tabBtnSimulator.setAttribute("aria-selected", String(!isWelcome));
+  panelWelcome.classList.toggle("hidden", !isWelcome);
+  panelSimulator.classList.toggle("hidden", isWelcome);
+  if (isWelcome) stopAuto();
+}
+
+function switchSubtab(view) {
+  const isTrans = view === "translation";
+  subtabTranslation.classList.toggle("active", isTrans);
+  subtabTranslation.setAttribute("aria-selected", String(isTrans));
+  subtabKernel.classList.toggle("active", !isTrans);
+  subtabKernel.setAttribute("aria-selected", String(!isTrans));
+  viewTranslation.classList.toggle("hidden", !isTrans);
+  viewKernel.classList.toggle("hidden", isTrans);
+  if (!isTrans) loadKernelIframe();
+}
+
+function loadExample(key) {
+  const ex = EXAMPLES[key];
+  if (!ex) return;
+  initialRegs = new Array(NUM_REGS).fill(0);
+  ex.regs.forEach((v, i) => {
+    if (i < NUM_REGS) initialRegs[i] = v;
+  });
+  programInput.value = ex.code;
+  resetMachine();
+}
+
+// Eventos
 tabBtnWelcome.addEventListener("click", () => switchTab("welcome"));
 tabBtnSimulator.addEventListener("click", () => switchTab("simulator"));
 btnGoSimulator.addEventListener("click", () => switchTab("simulator"));
 
-programInput.addEventListener("input", () => {
-  updateLineNumbers();
-  updateExternalLink();
-});
-fuelInput.addEventListener("input", updateExternalLink);
-traceRegsInput.addEventListener("input", updateExternalLink);
-showTraceCheck.addEventListener("change", updateExternalLink);
+subtabTranslation.addEventListener("click", () => switchSubtab("translation"));
+subtabKernel.addEventListener("click", () => switchSubtab("kernel"));
+btnVerifyInKernel.addEventListener("click", () => switchSubtab("kernel"));
+btnReloadKernel.addEventListener("click", loadKernelIframe);
 
-btnRunLean.addEventListener("click", runInLean4);
-btnLoadExample.addEventListener("click", () => {
-  switchTab("simulator");
-  loadExample(exampleSelect.value, true);
-});
+btnStep.addEventListener("click", stepOnce);
+btnAuto.addEventListener("click", toggleAuto);
+btnReset.addEventListener("click", resetMachine);
 
 btnClearRegs.addEventListener("click", () => {
-  regs.fill(0);
-  refreshRegistersUI();
-  updateExternalLink();
+  initialRegs = new Array(NUM_REGS).fill(0);
+  resetMachine();
+});
+
+btnLoadExample.addEventListener("click", () => loadExample(exampleSelect.value));
+
+programInput.addEventListener("input", () => {
+  resetMachine();
 });
 
 btnCopyLean.addEventListener("click", async () => {
-  const res = buildFullLeanCode();
-  if (res.error) {
-    showError(res.error);
+  const built = buildFullLeanCode();
+  if (built.error) {
+    showError(built.error);
     return;
   }
   try {
-    await navigator.clipboard.writeText(res.code);
+    await navigator.clipboard.writeText(built.code);
     btnCopyLean.textContent = "¡Copiado!";
     setTimeout(() => (btnCopyLean.textContent = "Copiar .lean"), 1500);
   } catch {
-    btnCopyLean.textContent = "Error al copiar";
+    btnCopyLean.textContent = "Error";
   }
 });
 
 buildRegistersUI();
-loadExample("add", false);
+loadExample("add");
 switchTab("welcome");
