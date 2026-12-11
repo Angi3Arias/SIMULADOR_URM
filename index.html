@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulador URM — Máquina de Registros Ilimitados</title>
+  <title>Simulador URM en Lean 4 — Ejecución Verificada</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>Simulador URM</h1>
-      <span class="subtitle">Unlimited Register Machine (Cutland) + Exportación a Lean 4</span>
+      <h1>Simulador URM en Lean 4</h1>
+      <span class="subtitle">Los programas se compilan y ejecutan directamente en el kernel real de Lean 4</span>
     </div>
     <div class="top-actions">
       <label for="example-select">Ejemplos:</label>
@@ -26,66 +26,72 @@
   </header>
 
   <main class="grid">
-    <!-- Panel izquierdo: Editor de programa -->
-    <section class="card">
-      <div class="card-header">
-        <h2>Programa</h2>
-        <span class="hint">Sintaxis: <code>Z(n)</code>, <code>S(n)</code>, <code>T(m,n)</code>, <code>J(m,n,q)</code></span>
-      </div>
-      <div class="editor-wrap">
-        <div id="line-numbers" class="line-numbers" aria-hidden="true"></div>
-        <textarea id="program-input" spellcheck="false" placeholder="J(2, 3, 5)&#10;S(1)&#10;S(3)&#10;J(1, 1, 1)"></textarea>
-      </div>
-      <div id="parse-error" class="error-box hidden"></div>
-
-      <div class="controls">
-        <button id="btn-step" class="btn primary">Paso</button>
-        <button id="btn-run" class="btn success">Ejecutar</button>
-        <button id="btn-pause" class="btn warning" disabled>Pausar</button>
-        <button id="btn-reset" class="btn secondary">Reiniciar</button>
-        <div class="speed-control">
-          <label for="speed-range">Velocidad</label>
-          <input id="speed-range" type="range" min="10" max="600" value="180" />
+    <!-- Panel izquierdo: Editor URM + Registros iniciales -->
+    <section class="left-col">
+      <div class="card">
+        <div class="card-header">
+          <h2>1. Programa URM</h2>
+          <span class="hint"><code>Z(n)</code> <code>S(n)</code> <code>T(m,n)</code> <code>J(m,n,q)</code></span>
         </div>
+        <div class="editor-wrap">
+          <div id="line-numbers" class="line-numbers" aria-hidden="true"></div>
+          <textarea id="program-input" spellcheck="false" placeholder="J(2, 3, 5)&#10;S(1)&#10;S(3)&#10;J(1, 1, 1)"></textarea>
+        </div>
+        <div id="parse-error" class="error-box hidden"></div>
       </div>
 
-      <div class="status-bar">
-        <span>Estado: <strong id="status-text">Listo</strong></span>
-        <span>PC: <strong id="pc-text">1</strong></span>
-        <span>Pasos: <strong id="steps-text">0</strong></span>
+      <div class="card">
+        <div class="card-header">
+          <h2>2. Registros iniciales (R1 … R8)</h2>
+          <button id="btn-clear-regs" class="btn small secondary">Poner en 0</button>
+        </div>
+        <div id="registers-grid" class="registers-grid"></div>
+
+        <div class="params-row">
+          <label>
+            Límite de pasos (<code>fuel</code>):
+            <input id="fuel-input" type="number" min="1" max="10000" value="200" />
+          </label>
+          <label>
+            Registros en traza:
+            <input id="trace-regs-input" type="number" min="1" max="8" value="4" />
+          </label>
+          <label class="checkbox-label">
+            <input id="show-trace-check" type="checkbox" checked />
+            Incluir traza paso a paso
+          </label>
+        </div>
+
+        <div class="controls">
+          <button id="btn-run-lean" class="btn primary">▶ Ejecutar en Lean 4</button>
+          <a id="btn-open-external" class="btn secondary" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a>
+          <button id="btn-copy-lean" class="btn secondary">Copiar .lean</button>
+        </div>
       </div>
     </section>
 
-    <!-- Panel derecho: Registros, Traza y Lean 4 -->
+    <!-- Panel derecho: Kernel real de Lean 4 embebido -->
     <section class="right-col">
-      <div class="card">
+      <div class="card lean-card">
         <div class="card-header">
-          <h2>Registros (R1 … R12)</h2>
-          <button id="btn-clear-regs" class="btn small secondary">Poner todos en 0</button>
+          <h2>3. Ejecución real en Lean 4 (Kernel)</h2>
+          <span id="lean-status" class="badge">Listo para ejecutar</span>
         </div>
-        <div id="registers-grid" class="registers-grid"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2>Instrucciones ejecutadas / Traza</h2>
-          <button id="btn-clear-trace" class="btn small secondary">Limpiar</button>
+        <p class="lean-note">
+          Al pulsar <strong>▶ Ejecutar en Lean 4</strong>, el código completo (<code>URM.lean</code> + tu programa + <code>#eval</code>) se envía al compilador real de <strong>Lean 4 Web</strong>. Revisa el panel derecho del editor (<em>Infoview</em>) para ver el resultado verificado en <code>#eval</code>.
+        </p>
+        <div id="lean-frame-container" class="lean-frame-container">
+          <div class="frame-placeholder">
+            Pulsa <strong>▶ Ejecutar en Lean 4</strong> para compilar y ejecutar el programa en el kernel de Lean 4.
+          </div>
         </div>
-        <div id="trace-box" class="trace-box"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2>Exportar a Lean 4</h2>
-          <button id="btn-copy-lean" class="btn small primary">Copiar código Lean</button>
-        </div>
-        <pre id="lean-output" class="lean-output"></pre>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    Basado en <em>Computability</em> de Nigel Cutland y URMsim. Incluye formalización en <a href="URM.lean" target="_blank" rel="noopener">URM.lean</a>.
+    Ejecución verificada en <strong>Lean 4</strong> (<code>live.lean-lang.org</code>) · Modelo URM de Nigel Cutland ·
+    <a href="URM.lean" target="_blank" rel="noopener">Ver URM.lean</a>
   </footer>
 
   <script src="app.js"></script>
