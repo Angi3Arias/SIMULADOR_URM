@@ -8,7 +8,7 @@ const EXAMPLES = {
   },
   copy: {
     regs: [5, 0],
-    code: ["Z(2)", "J(1, 2, 4)", "S(2)", "J(1, 1, 2)"].join("\n")
+    code: ["Z(2)", "J(1, 2, 5)", "S(2)", "J(1, 1, 2)"].join("\n")
   },
   pred: {
     regs: [4],
@@ -17,7 +17,7 @@ const EXAMPLES = {
   mul: {
     regs: [3, 4],
     code: [
-      "J(2, 4, 10)",
+      "J(2, 4, 9)",
       "Z(5)",
       "J(1, 5, 7)",
       "S(3)",
