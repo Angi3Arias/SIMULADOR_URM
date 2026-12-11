@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,9 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
-
 <body>
   <header class="topbar">
     <div class="brand">
@@ -20,7 +18,17 @@
       </div>
       <p class="subtitle">Máquina de Registros Ilimitados (Cutland) con ejecución directa en el kernel de Lean 4</p>
     </div>
-    <div class="top-actions">
+
+    <nav class="tabs" role="tablist" aria-label="Navegación principal">
+      <button id="tab-btn-welcome" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-welcome">
+        Bienvenida
+      </button>
+      <button id="tab-btn-simulator" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-simulator">
+        Simulador
+      </button>
+    </nav>
+
+    <div class="top-actions" id="simulator-toolbar">
       <label for="example-select">Ejemplo</label>
       <select id="example-select">
         <option value="add">Suma (R₁ + R₂ → R₁)</option>
@@ -33,7 +41,72 @@
     </div>
   </header>
 
-  <main class="grid">
+  <!-- PESTAÑA 1: BIENVENIDA -->
+  <section id="panel-welcome" class="welcome-wrap" role="tabpanel" aria-labelledby="tab-btn-welcome">
+    <article class="welcome-card">
+      <div class="welcome-hero">
+        <span class="eyebrow">Computabilidad &amp; Verificación Formal</span>
+        <h2>Bienvenido al Simulador URM en Lean 4</h2>
+        <p class="lead">
+          Esta herramienta permite escribir programas para una <strong>Máquina de Registros Ilimitados (URM)</strong> según el modelo de Nigel Cutland (<em>Computability</em>), traducirlos automáticamente a <strong>Lean 4</strong> y ejecutarlos directamente en su <strong>kernel formal</strong> para garantizar resultados verídicos.
+        </p>
+        <div class="hero-actions">
+          <button id="btn-go-simulator" class="btn primary">Ir al Simulador →</button>
+          <a href="URM.lean" target="_blank" rel="noopener" class="btn secondary">Ver formalización (URM.lean)</a>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="welcome-section">
+        <h3>¿Cómo funciona esta página?</h3>
+        <ol class="steps-list">
+          <li>
+            <strong>Escribe o carga un programa URM:</strong> en el panel <em>I. Programa URM</em> ingresa tus instrucciones (una por línea) o selecciona un ejemplo precargado (suma, copia, predecesor o multiplicación).
+          </li>
+          <li>
+            <strong>Configura los registros y el límite de pasos:</strong> en <em>II. Registros iniciales</em> define los valores de entrada en <code>R1 … R8</code> y el límite <code>fuel</code> (necesario en Lean 4 para garantizar terminación si un programa entra en bucle infinito).
+          </li>
+          <li>
+            <strong>Ejecuta en el kernel de Lean 4:</strong> al pulsar <strong>▶ Ejecutar en Lean 4</strong>, tu programa se traduce a una lista formal <code>URM.Program</code> junto con la semántica de <code>URM.lean</code> y se envía a <strong>Lean 4 Web</strong> embebido en la página.
+          </li>
+          <li>
+            <strong>Inspecciona el resultado verificado:</strong> al final del editor de Lean 4 verás las líneas <code>#eval</code> subrayadas en azul. Haz clic (o pasa el cursor) sobre ellas para ver el resultado final en <code>R1</code> (por ejemplo <code>some 7</code>) y la traza paso a paso en el <em>Infoview</em>.
+          </li>
+        </ol>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="welcome-section">
+        <h3>Instrucciones URM soportadas</h3>
+        <div class="instr-grid">
+          <div class="instr-item">
+            <code>Z(n)</code>
+            <p><strong>Cero (Zero):</strong> asigna el valor <code>0</code> al registro <code>Rₙ</code>.</p>
+          </div>
+          <div class="instr-item">
+            <code>S(n)</code>
+            <p><strong>Sucesor (Successor):</strong> incrementa en <code>1</code> el contenido de <code>Rₙ</code>.</p>
+          </div>
+          <div class="instr-item">
+            <code>T(m, n)</code>
+            <p><strong>Transferencia (Transfer):</strong> copia el contenido de <code>Rₘ</code> en <code>Rₙ</code>.</p>
+          </div>
+          <div class="instr-item">
+            <code>J(m, n, q)</code>
+            <p><strong>Salto (Jump):</strong> si <code>Rₘ = Rₙ</code>, salta a la instrucción <code>q</code>; si no, continúa con la siguiente.</p>
+          </div>
+        </div>
+        <p class="small-note">
+          Los registros e instrucciones están numerados desde <strong>1</strong>. La máquina se detiene cuando el contador de programa (<code>pc</code>) sale del rango de instrucciones del programa.
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <!-- PESTAÑA 2: SIMULADOR -->
+  <main id="panel-simulator" class="grid hidden" role="tabpanel" aria-labelledby="tab-btn-simulator">
     <!-- Panel izquierdo: Editor URM + Registros iniciales -->
     <section class="left-col">
       <article class="card">
@@ -43,8 +116,7 @@
         </div>
         <div class="editor-wrap">
           <div id="line-numbers" class="line-numbers" aria-hidden="true"></div>
-          <textarea id="program-input" spellcheck="false"
-            placeholder="J(2, 3, 5)&#10;S(1)&#10;S(3)&#10;J(1, 1, 1)"></textarea>
+          <textarea id="program-input" spellcheck="false" placeholder="J(2, 3, 5)&#10;S(1)&#10;S(3)&#10;J(1, 1, 1)"></textarea>
         </div>
         <div id="parse-error" class="error-box hidden"></div>
       </article>
@@ -89,7 +161,7 @@
           <span id="lean-status" class="status-badge">Listo para ejecutar</span>
         </div>
         <p class="lean-note">
-          Al pulsar <strong>▶ Ejecutar en Lean 4</strong>, se envía la formalización completa (<code>URM.lean</code> + tu programa + <code>#eval</code>) al compilador real de <strong>Lean 4 Web</strong>. Consulta el panel <em>Infoview</em> para inspeccionar el resultado verificado.
+          Al pulsar <strong>▶ Ejecutar en Lean 4</strong>, se envía la formalización completa (<code>URM.lean</code> + tu programa + <code>#eval</code>) al compilador real de <strong>Lean 4 Web</strong>. Haz clic en las líneas <code>#eval</code> al final del código para ver el resultado en el <em>Infoview</em>.
         </p>
         <div id="lean-frame-container" class="lean-frame-container">
           <div class="frame-placeholder">
@@ -105,7 +177,6 @@
     <a href="URM.lean" target="_blank" rel="noopener">URM.lean</a>
   </footer>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
-
 </html>

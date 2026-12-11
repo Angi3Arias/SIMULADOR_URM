@@ -132,7 +132,32 @@ const btnClearRegs = document.getElementById("btn-clear-regs");
 const btnLoadExample = document.getElementById("btn-load-example");
 const exampleSelect = document.getElementById("example-select");
 
+const tabBtnWelcome = document.getElementById("tab-btn-welcome");
+const tabBtnSimulator = document.getElementById("tab-btn-simulator");
+const panelWelcome = document.getElementById("panel-welcome");
+const panelSimulator = document.getElementById("panel-simulator");
+const simulatorToolbar = document.getElementById("simulator-toolbar");
+const btnGoSimulator = document.getElementById("btn-go-simulator");
+
 const regs = new Array(NUM_REGS).fill(0);
+let hasLoadedLeanOnce = false;
+
+function switchTab(tab) {
+  const isWelcome = tab === "welcome";
+  tabBtnWelcome.classList.toggle("active", isWelcome);
+  tabBtnWelcome.setAttribute("aria-selected", String(isWelcome));
+  tabBtnSimulator.classList.toggle("active", !isWelcome);
+  tabBtnSimulator.setAttribute("aria-selected", String(!isWelcome));
+
+  panelWelcome.classList.toggle("hidden", !isWelcome);
+  panelSimulator.classList.toggle("hidden", isWelcome);
+  simulatorToolbar.classList.toggle("hidden", isWelcome);
+
+  if (!isWelcome && !hasLoadedLeanOnce) {
+    hasLoadedLeanOnce = true;
+    runInLean4();
+  }
+}
 
 function buildRegistersUI() {
   registersGrid.innerHTML = "";
@@ -279,7 +304,7 @@ function runInLean4() {
   leanFrameContainer.appendChild(iframe);
 }
 
-function loadExample(key) {
+function loadExample(key, autoRun = true) {
   const ex = EXAMPLES[key];
   if (!ex) return;
   regs.fill(0);
@@ -289,8 +314,17 @@ function loadExample(key) {
   programInput.value = ex.code;
   refreshRegistersUI();
   updateLineNumbers();
-  runInLean4();
+  if (autoRun) {
+    hasLoadedLeanOnce = true;
+    runInLean4();
+  } else {
+    updateExternalLink();
+  }
 }
+
+tabBtnWelcome.addEventListener("click", () => switchTab("welcome"));
+tabBtnSimulator.addEventListener("click", () => switchTab("simulator"));
+btnGoSimulator.addEventListener("click", () => switchTab("simulator"));
 
 programInput.addEventListener("input", () => {
   updateLineNumbers();
@@ -301,7 +335,10 @@ traceRegsInput.addEventListener("input", updateExternalLink);
 showTraceCheck.addEventListener("change", updateExternalLink);
 
 btnRunLean.addEventListener("click", runInLean4);
-btnLoadExample.addEventListener("click", () => loadExample(exampleSelect.value));
+btnLoadExample.addEventListener("click", () => {
+  switchTab("simulator");
+  loadExample(exampleSelect.value, true);
+});
 
 btnClearRegs.addEventListener("click", () => {
   regs.fill(0);
@@ -325,4 +362,5 @@ btnCopyLean.addEventListener("click", async () => {
 });
 
 buildRegistersUI();
-loadExample("add");
+loadExample("add", false);
+switchTab("welcome");
