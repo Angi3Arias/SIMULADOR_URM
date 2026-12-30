@@ -16,6 +16,8 @@
   --danger-bg: #fef2f2;
   --danger-border: #fecaca;
   --danger-text: #991b1b;
+  --warn-text: #854d0e;
+  --fuel-limit-bg: #fef9c3;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -408,6 +410,18 @@ body {
   background: var(--changed-bg);
   color: var(--changed-text);
   border-color: #a7f3d0;
+}
+
+.status-pill.fuel-limit {
+  background: var(--fuel-limit-bg);
+  color: var(--warn-text);
+  border-color: var(--active-border);
+}
+
+.status-pill.syntax-error {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
 }
 
 .reg-actions,

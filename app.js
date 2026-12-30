@@ -176,21 +176,33 @@ function parseProgram(text) {
     let m;
     if ((m = cleaned.match(/^Z\s*\(\s*(\d+)\s*\)$/i))) {
       const n = Number(m[1]);
+      if (n === 0) {
+        return { error: `Error de sintaxis en línea ${idx + 1}: registro 0 no válido en "${lines[idx]}"` };
+      }
       instructions.push({ op: "Z", n, lean: `.Z ${n}`, effect: `regs.set ${n} 0` });
     } else if ((m = cleaned.match(/^S\s*\(\s*(\d+)\s*\)$/i))) {
       const n = Number(m[1]);
+      if (n === 0) {
+        return { error: `Error de sintaxis en línea ${idx + 1}: registro 0 no válido en "${lines[idx]}"` };
+      }
       instructions.push({ op: "S", n, lean: `.S ${n}`, effect: `regs.set ${n} (regs ${n} + 1)` });
     } else if ((m = cleaned.match(/^T\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)$/i))) {
       const a = Number(m[1]);
       const b = Number(m[2]);
+      if (a === 0 || b === 0) {
+        return { error: `Error de sintaxis en línea ${idx + 1}: registro 0 no válido en "${lines[idx]}"` };
+      }
       instructions.push({ op: "T", m: a, n: b, lean: `.T ${a} ${b}`, effect: `regs.set ${b} (regs ${a})` });
     } else if ((m = cleaned.match(/^J\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i))) {
       const a = Number(m[1]);
       const b = Number(m[2]);
       const q = Number(m[3]);
+      if (a === 0 || b === 0 || q === 0) {
+        return { error: `Error de sintaxis en línea ${idx + 1}: registro 0 no válido en "${lines[idx]}"` };
+      }
       instructions.push({ op: "J", m: a, n: b, q, lean: `.J ${a} ${b} ${q}`, effect: `if regs ${a} == regs ${b} then pc := ${q}` });
     } else {
-      return { error: `Error de sintaxis en línea ${idx + 1}: "${lines[idx]}"` };
+      return { error: `Error de sintaxis en línea ${idx + 1}: «${lines[idx]}»` };
     }
   }
   return { instructions };
@@ -198,10 +210,17 @@ function parseProgram(text) {
 
 function showError(msg) {
   if (msg) {
-    parseError.textContent = msg;
+    parseError.textContent = "⚠ " + msg;
     parseError.classList.remove("hidden");
+    setControlsEnabled(false);
+    setBadge("syntax-error");
   } else {
+    const hadError = !parseError.classList.contains("hidden") || runStatus.classList.contains("syntax-error");
     parseError.classList.add("hidden");
+    setControlsEnabled(true);
+    if (hadError) {
+      setBadge("ready");
+    }
   }
 }
 
@@ -245,6 +264,31 @@ function buildRegistersUI() {
     cell.appendChild(input);
     registersGrid.appendChild(cell);
   }
+}
+
+function setControlsEnabled(enabled) {
+  btnStep.disabled = !enabled;
+  btnAuto.disabled = !enabled;
+}
+
+function setBadge(state) {
+  const labels = {
+    ready:          "Listo",
+    running:        "Ejecutando",
+    halted:         "Detenido",
+    "fuel-limit":   "Límite alcanzado",
+    "syntax-error": "Error de sintaxis"
+  };
+  const titles = {
+    "fuel-limit": "posible ciclo infinito"
+  };
+  const ALL_STATES = ["ready", "running", "halted", "fuel-limit", "syntax-error"];
+  runStatus.classList.remove(...ALL_STATES);
+  runStatus.classList.add(state);
+  runStatus.textContent = labels[state] ?? state;
+  runStatus.title       = titles[state] ?? "";
+  runStatus.setAttribute("aria-label",
+    titles[state] ? `${labels[state]} — ${titles[state]}` : labels[state]);
 }
 
 function renderRegisters() {
@@ -387,8 +431,7 @@ function stepOnce() {
 
   const prog = parsed.instructions;
   if (pc < 1 || pc > prog.length) {
-    runStatus.textContent = `Detenido · R1 = ${getReg(currentRegs, 1)}`;
-    runStatus.classList.add("halted");
+    setBadge("halted");
     leanStepFormula.textContent = `fetch myProg ${pc} = none  ⇒  Máquina detenida (resultado R1 = ${getReg(currentRegs, 1)})`;
     stopAuto();
     return false;
@@ -434,17 +477,22 @@ function stepOnce() {
   }
 
   steps += 1;
+  let shouldContinue = true;
   if (pc < 1 || pc > prog.length) {
-    runStatus.textContent = `Detenido · R1 = ${getReg(currentRegs, 1)}`;
-    runStatus.classList.add("halted");
+    setBadge("halted");
     stopAuto();
+    shouldContinue = false;
+  } else if (steps >= DEFAULT_FUEL) {
+    setBadge("fuel-limit");
+    leanStepFormula.textContent = `Límite alcanzado (${DEFAULT_FUEL} pasos) — posible ciclo infinito en pc := ${pc}`;
+    stopAuto();
+    shouldContinue = false;
   } else {
-    runStatus.textContent = "Ejecutando";
-    runStatus.classList.remove("halted");
+    setBadge("running");
   }
 
   renderSync();
-  return pc >= 1 && pc <= prog.length;
+  return shouldContinue;
 }
 
 function stopAuto() {
@@ -474,8 +522,8 @@ function resetMachine() {
   changedReg = null;
   changedDelta = "";
   readRegs = [];
-  runStatus.textContent = "Listo";
-  runStatus.classList.remove("halted");
+  setBadge("ready");
+  setControlsEnabled(true);
   renderSync();
 }
 

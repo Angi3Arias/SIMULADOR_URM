@@ -118,4 +118,10 @@ def addProg : Program :=
 /-- Prueba simple por cómputo (reflexividad) de que `addProg` calcula 3 + 4 = 7. -/
 theorem add_3_4 : eval addProg [3, 4] 100 = some 7 := rfl
 
+theorem z_clears_r1 : eval [.Z 1] [5] 2 = some 0 := rfl
+
+theorem t_copies_r1_to_r2 : eval [.T 1 2] [3, 0] 2 = some 3 := rfl
+
+theorem infinite_loop_no_fuel : eval [.J 1 1 1] [] 0 = none := rfl
+
 end URM

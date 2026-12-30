@@ -1,0 +1,439 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1. Añadir `--warn-text: #854d0e;` y `--fuel-limit-bg: #fef9c3;` a la sección `:root` de `style.css`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615740673
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615760621
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615794532
+      }
+    ],
+    "1.2. Verificar que `.status-pill.halted` usa `--changed-bg` / `--changed-text`; ajustar si difiere": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615742078
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615761629
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615796399
+      }
+    ],
+    "1.3. Añadir la clase `.status-pill.fuel-limit` con `background: var(--fuel-limit-bg)`, `color: var(--warn-text)`, `border-color: var(--active-border)`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615742272
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615763246
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615798363
+      }
+    ],
+    "1.4. Añadir la clase `.status-pill.syntax-error` con `background: var(--danger-bg)`, `color: var(--danger-text)`, `border-color: var(--danger-border)`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615742571
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615764693
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615800340
+      }
+    ],
+    "1.5. Verificar que el `gap` de `.sim-container` es `>= 1rem`; ajustar si es menor": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615742743
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615765554
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615802538
+      }
+    ],
+    "2.1. Añadir `setBadge(state)` antes de `renderRegisters`, con mapa de etiquetas, títulos y lista `ALL_STATES` según el diseño": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615742925
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615808627
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615845472
+      }
+    ],
+    "2.2. Añadir `setControlsEnabled(enabled)` que asigna `btnStep.disabled` y `btnAuto.disabled`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615743138
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615810479
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615847413
+      }
+    ],
+    "2.3. Actualizar `showError(msg)`: añadir prefijo `\"⚠ \"` al mensaje, llamar `setControlsEnabled(!msg)` y `setBadge(msg ? 'syntax-error' : 'ready')`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615743371
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615859107
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615906650
+      }
+    ],
+    "3.1. Tras capturar `n` en Z y S: si `n === 0`, retornar `{ error: \\`Error de sintaxis en línea ${idx+1}: registro 0 no válido en \"${lines[idx]}\"\\` }`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615743654
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615914831
+      }
+    ],
+    "3.2. Tras capturar `a`, `b` en T: si `a === 0 || b === 0`, retornar error con la misma estructura": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615743763
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615916542
+      }
+    ],
+    "3.3. Tras capturar `a`, `b`, `q` en J: si `a === 0 || b === 0 || q === 0`, retornar error con la misma estructura": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615743879
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615918090
+      }
+    ],
+    "3.4. Verificar que el mensaje de error para instrucción no reconocida mantiene el formato `\"Error de sintaxis en línea N: «texto»\"` con número de línea base 1": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615744018
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615920622
+      }
+    ],
+    "4.1. En `stepOnce`, reemplazar la asignación de \"Detenido\" / `.halted` por `setBadge(\"halted\")`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615744130
+      }
+    ],
+    "4.2. En `stepOnce`, reemplazar la asignación de \"Ejecutando\" / `remove(\"halted\")` por `setBadge(\"running\")`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615744253
+      }
+    ],
+    "4.3. En `resetMachine`, reemplazar la asignación de \"Listo\" por `setBadge(\"ready\")` y añadir `setControlsEnabled(true)`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615744411
+      }
+    ],
+    "4.4. Al final de `stepOnce`, tras incrementar `steps`: si `steps >= DEFAULT_FUEL && pc >= 1 && pc <= prog.length`, llamar `setBadge(\"fuel-limit\")`, `stopAuto()` y retornar `false`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615744516
+      }
+    ],
+    "5.1. Abrir el simulador, escribir `Z(0)` y verificar: `#parse-error` muestra `\"⚠ Error de sintaxis en línea 1: registro 0 no válido…\"`, badge rojo, botones deshabilitados": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615744699
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616305037
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616344065
+      }
+    ],
+    "5.2. Corregir a `Z(1)` y verificar: `#parse-error` oculto, badge `\"Listo\"`, botones habilitados": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615744803
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616261298
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616289933
+      }
+    ],
+    "5.3. Cargar el ejemplo de suma, ejecutar con Auto y verificar: badge `\"Detenido\"` verde, `#step-display` correcto": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615744910
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616264061
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616292199
+      }
+    ],
+    "5.4. Escribir `J(1,1,1)` con R1=R2=0, ejecutar con Auto y verificar: badge `\"Límite alcanzado\"` amarillo, `title` del badge = `\"posible ciclo infinito\"`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615745034
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616266617
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616294782
+      }
+    ],
+    "6.1. Añadir `theorem z_clears_r1 : eval [.Z 1] [5] 1 = some 0 := rfl` tras `theorem add_3_4`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615745154
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615812362
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615849443
+      }
+    ],
+    "6.2. Añadir `theorem t_copies_r1_to_r2 : eval [.T 1 2] [3, 0] 1 = some 3 := rfl`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615745270
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615813893
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615851340
+      }
+    ],
+    "6.3. Añadir `theorem infinite_loop_no_fuel : eval [.J 1 1 1] [] 0 = none := rfl`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615745378
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615815581
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615853190
+      }
+    ],
+    "6.4. Verificar que `add_3_4`, los `#eval` existentes y los tres teoremas nuevos compilan sin errores en VS Code con la extensión Lean 4": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615745513
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615861700
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615908817
+      }
+    ],
+    "7.1. Comprobar en viewport < 960 px que el `split-grid` colapsa a una columna sin solapamiento de badges": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615745692
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616353642
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616409242
+      }
+    ],
+    "7.2. Comprobar en viewport < 680 px que el `instr-grid` de Bienvenida colapsa a una columna": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615745808
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616348582
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616411424
+      }
+    ],
+    "7.3. Verificar con WebAIM Contrast Checker que los cinco estados de badge superan ratio 4.5:1": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615745962
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616351999
+      },
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616413464
+      }
+    ],
+    "1. Añadir variables CSS nuevas en `:root` y clases de badge en `style.css`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615802653
+      }
+    ],
+    "2. Implementar `setBadge` y `setControlsEnabled` en `app.js`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615906784
+      }
+    ],
+    "6. Añadir las tres pruebas formales en `URM.lean`": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798615909059
+      }
+    ],
+    "5. Checkpoint de integración — validación y badges end-to-end": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616344288
+      }
+    ],
+    "7. Verificación visual final y responsivo": [
+      {
+        "executionId": "629427bf-2c4c-4285-86e7-dcd6c6d110b8",
+        "chatSessionId": "sess_b3a92213-d76b-491f-b37b-05e39966585d",
+        "timestamp": 1798616413573
+      }
+    ]
+  }
+}
